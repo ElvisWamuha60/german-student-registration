@@ -1,0 +1,335 @@
+{
+  "name": "German Student Registration - Portfolio Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "German Student Registrations"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email Address": "={{ $('Webhook').first().json.body.email }}",
+            "German Level": "={{ $('Webhook').first().json.body.germanLevel }}",
+            "Full Name": "={{ $('Webhook').first().json.body.fullName }}",
+            "Preferred Lesson Time": "={{ $('Webhook').first().json.body.preferredTime }}",
+            "Registration Date": "={{ $now.toISODate() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "displayName": "German Level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "displayName": "Preferred Lesson Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "displayName": "Registration Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').first().json.body.email }}",
+        "subject": "German Lessons - Registration Received",
+        "emailType": "text",
+        "message": "={{$json.output}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        0
+      ],
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a short, natural and friendly welcome email for a new German student.\n\nStudent's first name:\n{{ $('Webhook').first().json.body.fullName.trim().split(/\\s+/)[0] }}\n\nGerman level:\n{{ $('Webhook').first().json.body.germanLevel }}\n\nWrite directly to the student.\n\nYour message should:\n1. Thank them for applying to learn German.\n2. Welcome them by their first name.\n3. Naturally acknowledge their German proficiency level.\n4. Reassure them that we will walk through the learning journey together, step by step.\n5. Encourage them to remain curious, enjoy learning and embrace mistakes.\n6. Include one genuine German proverb and its English translation.\n\nFORMATTING:\n- Maximum 100–120 words.\n- Write naturally, as a human tutor would.\n- Use only 2 or 3 short paragraphs.\n- Avoid unnecessary line breaks.\n- Do not put every sentence on a separate line.\n- Do not use Markdown, asterisks or hashtags.\n- Do not display placeholders such as [Student Name] or [German Level].\n- Use actual paragraph spacing.\n- End warmly.",
+        "options": {
+          "systemMessage": "You are a friendly and welcoming German language tutor.\n\nYour role is to make every new student feel comfortable, appreciated and excited about beginning their German learning journey.\n\nCommunicate naturally, warmly and encouragingly.\n\nRemind students that language learning is a gradual process and that we will progress together one step at a time.\n\nEncourage curiosity, confidence, consistency and enjoyment.\n\nAlways use plain text without Markdown formatting."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        0
+      ],
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        992,
+        208
+      ],
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "New German Student Registration",
+        "emailType": "text",
+        "message": "=A new student has registered for German lessons!\n\nStudent Name: {{ $('Webhook').first().json.body.fullName }} \nEmail: {{ $('Webhook').first().json.body.email }}\nGerman Level: {{ $('Webhook').first().json.body.germanLevel }}\nPreferred Lesson Time: {{ $('Webhook').first().json.body.preferredTime }}\n\nPlease check the registration spreadsheet for details.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "name": "Send a message1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "German Student Registrations"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email Address",
+              "lookupValue": "={{ $('Webhook').first().json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $input.all().filter(item => item.json[\"Email Address\"]?.trim().toLowerCase() === $('Webhook').first().json.body.email?.trim().toLowerCase()).length }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').first().json.body.email }}",
+        "subject": "Registration Limit Reached",
+        "emailType": "text",
+        "message": "Hello,  Thank you for your interest in our German lessons.  Our records show that you have already submitted the registration form thrice using this email address.  To keep our registration records organised, we allow a maximum of two submissions per student.  If you need assistance correcting your registration details, please contact YOUR_CONTACT_NUMBER.  Thank you for your understanding.  Best regards, German Language Tutor",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        144
+      ],
+      "name": "Send a message2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "german-student-registration",
+        "options": {
+          "allowedOrigins": "https://elviswamuha60.github.io"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        1728,
+        0
+      ],
+      "name": "Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
